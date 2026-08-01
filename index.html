@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>中南大学"知行计划"AI短片创作平台</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ==================== AI粒子背景（全局共享） ==================== -->
+  <canvas id="particleCanvas"></canvas>
+
+
+  <!-- ================================================================ -->
+  <!--  视图1：首页入口（3个门户）                                        -->
+  <!-- ================================================================ -->
+  <div id="view-landing" class="app-view active">
+    <div class="landing-container">
+      <!-- Logo区 -->
+      <div class="landing-hero">
+        <div class="main-title" style="margin-bottom:8px;">
+          <span class="title-badge">AI</span>
+          <span class="title-text">小导演</span>
+        </div>
+        <p class="subtitle">用人工智能完成我们的第一部短片</p>
+        <p style="color:var(--text-muted);margin-bottom:40px;">中南大学"知行计划"——《向往的大学校园》AI短片创作平台</p>
+
+        <!-- 三个入口 -->
+        <div class="portal-cards">
+          <!-- 学生入口 -->
+          <div class="portal-card" onclick="navigateTo('login','student')">
+            <div class="portal-icon-wrap student"><span>🎬</span></div>
+            <h3>学生创作入口</h3>
+            <p>小组账号登录<br>编辑AI短片作品<br>上传图片视频素材</p>
+            <span class="portal-arrow">进入创作 →</span>
+          </div>
+
+          <!-- 教师入口 -->
+          <div class="portal-card" onclick="navigateTo('login','teacher')">
+            <div class="portal-icon-wrap teacher"><span>📋</span></div>
+            <h3>教师管理入口</h3>
+            <p>查看四组进度<br>审核修改作品<br>发布公开展示</p>
+            <span class="portal-arrow">进入管理 →</span>
+          </div>
+
+          <!-- 访客入口 -->
+          <div class="portal-card" onclick="navigateTo('exhibition')">
+            <div class="portal-icon-wrap visitor"><span>🏛️</span></div>
+            <h3>作品展示入口</h3>
+            <p>无需登录<br>浏览四组AI短片<br>查看创作全过程</p>
+            <span class="portal-arrow">进入观展 →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI创作流程 -->
+      <div class="ai-flow" style="margin-top:40px;">
+        <h3 class="flow-title">AI 创作流程</h3>
+        <div class="flow-steps">
+          <div class="flow-step"><div class="flow-icon">💡</div><div class="flow-num">01</div><div class="flow-label">灵感产生</div></div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-step"><div class="flow-icon">📝</div><div class="flow-num">02</div><div class="flow-label">文生文</div></div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-step"><div class="flow-icon">🎨</div><div class="flow-num">03</div><div class="flow-label">文生图</div></div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-step"><div class="flow-icon">🎬</div><div class="flow-num">04</div><div class="flow-label">图生视频</div></div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-step"><div class="flow-icon">🏆</div><div class="flow-num">05</div><div class="flow-label">最终作品</div></div>
+        </div>
+      </div>
+
+      <!-- 底部信息 -->
+      <div style="text-align:center;margin-top:36px;color:var(--text-muted);font-size:.8rem;">
+        <p>当前模式：<span id="landing-mode-badge" style="color:var(--accent-cyan);">💻 本地存储模式</span></p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================================================================ -->
+  <!--  视图2：登录页                                                     -->
+  <!-- ================================================================ -->
+  <div id="view-login" class="app-view">
+    <div class="login-container">
+      <div class="login-card">
+        <div class="login-header">
+          <span class="login-icon" id="login-icon">🎬</span>
+          <h2 id="login-title">学生登录</h2>
+          <p id="login-subtitle">请输入小组账号和密码</p>
+        </div>
+        <form class="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>账号</label>
+            <input type="text" id="login-account" class="text-input" placeholder="输入小组账号（如 xinghuo）" required autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="login-password" class="text-input" placeholder="输入密码" required autocomplete="current-password">
+          </div>
+          <div id="login-error" class="login-error" style="display:none;"></div>
+          <button type="submit" class="login-submit-btn" id="login-submit-btn">登 录</button>
+        </form>
+        <div class="login-footer">
+          <a href="#" onclick="navigateTo('landing');return false;">← 返回首页</a>
+          <span>|</span>
+          <a href="#" id="login-switch-role" onclick="switchLoginRole();return false;">切换为教师登录</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================================================================ -->
+  <!--  视图3：学生创作工作台（保留现有全部编辑功能）                      -->
+  <!-- ================================================================ -->
+  <div id="view-workspace" class="app-view">
+    <div class="main-container">
+      <!-- 顶部工具栏 -->
+      <div class="top-toolbar">
+        <div class="mode-toggle-group">
+          <button id="btnEditMode" class="mode-btn active" onclick="switchMode('edit')">✏️ 编辑模式</button>
+          <button id="btnShowMode" class="mode-btn" onclick="switchMode('show')">🎬 作品展模式</button>
+        </div>
+        <span class="mode-divider"></span>
+        <button id="btnSplitView" class="toolbar-btn split-btn" onclick="toggleSplitView()">👁️ 分屏预览</button>
+        <span class="mode-divider"></span>
+        <div class="toolbar-actions" id="toolbarActions">
+          <button class="toolbar-btn save-btn" onclick="handleSave()">💾 保存作品</button>
+          <button class="toolbar-btn export-btn" onclick="handleExport()">📦 导出作品包</button>
+          <button class="toolbar-btn clear-btn" onclick="handleClear()">🗑️ 清空内容</button>
+        </div>
+        <div class="save-indicator" id="saveIndicator">
+          <span class="save-dot saved" id="saveDot"></span>
+          <span id="saveLabel">已保存</span>
+          <span id="autoSaveTime" style="margin-left:8px;font-size:.75rem;color:var(--text-muted);"></span>
+        </div>
+        <!-- 用户信息和登出 -->
+        <span class="mode-divider"></span>
+        <span style="font-size:.85rem;color:var(--accent-cyan);" id="workspace-user-info"></span>
+        <button class="toolbar-btn" onclick="showChangePasswordDialog()" style="font-size:.78rem;">🔒 改密</button>
+        <button class="toolbar-btn" onclick="handleLogout()" style="font-size:.78rem;">🚪 退出</button>
+        <button class="toolbar-btn" onclick="navigateTo('landing');" style="font-size:.78rem;">🏠 首页</button>
+      </div>
+
+      <!-- 首页英雄区（隐藏部分元素以节省空间） -->
+      <header class="hero-section hero-compact">
+        <div class="digital-lines">
+          <div class="digital-line"></div><div class="digital-line"></div>
+          <div class="digital-line"></div><div class="digital-line"></div><div class="digital-line"></div>
+        </div>
+        <div class="film-strip film-strip-top"></div>
+        <div class="hero-content">
+          <div class="main-title">
+            <span class="title-badge">AI</span>
+            <span class="title-text">小导演</span>
+          </div>
+          <p class="subtitle">用人工智能完成我们的第一部短片</p>
+        </div>
+      </header>
+
+      <!-- 小组导航 -->
+      <nav class="group-nav">
+        <button class="group-nav-btn active" data-group="xinghuo" onclick="switchGroup('xinghuo')">🔥 星火先锋组</button>
+        <button class="group-nav-btn" data-group="zhichuang" onclick="switchGroup('zhichuang')">💡 智创先锋组</button>
+        <button class="group-nav-btn" data-group="guangying" onclick="switchGroup('guangying')">✨ 光影先锋组</button>
+        <button class="group-nav-btn" data-group="weilai" onclick="switchGroup('weilai')">🚀 未来先锋组</button>
+      </nav>
+
+      <!-- 小组内容容器（JS动态渲染） -->
+      <div id="groups-container"></div>
+
+      <!-- 页脚 -->
+      <footer class="site-footer">
+        <div class="film-strip film-strip-footer"></div>
+        <div class="footer-content">
+          <p class="footer-title">中南大学"知行计划"——向往的大学校园</p>
+          <p class="footer-subtitle">AI夏令营 · 高中生AI短片创作成果展</p>
+          <p class="footer-powered">Powered by AI · 豆包大模型 · 即梦AI</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+
+  <!-- ================================================================ -->
+  <!--  视图4：教师管理后台                                               -->
+  <!-- ================================================================ -->
+  <div id="view-admin" class="app-view">
+    <div class="main-container">
+      <!-- 教师顶部栏 -->
+      <div class="admin-topbar">
+        <h2>📋 教师管理后台</h2>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span style="color:var(--accent-cyan);font-size:.9rem;" id="admin-user-info"></span>
+          <button class="toolbar-btn" onclick="refreshAdminDashboard()">🔄 刷新</button>
+          <button class="toolbar-btn" onclick="handleLogout()">🚪 退出</button>
+          <button class="toolbar-btn" onclick="navigateTo('landing');">🏠 首页</button>
+        </div>
+      </div>
+
+      <!-- 四组概览卡片 -->
+      <div class="admin-grid" id="admin-group-cards">
+        <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);">加载中...</div>
+      </div>
+
+      <!-- 教师操作区 -->
+      <div class="admin-actions-bar" style="text-align:center;margin-top:20px;padding:16px;background:var(--bg-card);border-radius:var(--radius-lg);border:1px solid var(--border-glass);">
+        <p style="color:var(--text-muted);margin-bottom:10px;">💡 点击上方小组卡片可快速跳转到该组创作工作台</p>
+        <button class="toolbar-btn" onclick="navigateTo('exhibition')">🏛️ 查看公开展示页</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================================================================ -->
+  <!--  视图5：公开展示页                                                 -->
+  <!-- ================================================================ -->
+  <div id="view-exhibition" class="app-view">
+    <div class="main-container">
+      <!-- 展示页顶部 -->
+      <header class="hero-section">
+        <div class="digital-lines">
+          <div class="digital-line"></div><div class="digital-line"></div>
+          <div class="digital-line"></div><div class="digital-line"></div><div class="digital-line"></div>
+        </div>
+        <div class="film-strip film-strip-top"></div>
+        <div class="hero-content">
+          <div class="main-title">
+            <span class="title-badge">AI</span>
+            <span class="title-text">小导演</span>
+          </div>
+          <p class="subtitle">用人工智能完成我们的第一部短片</p>
+          <p style="color:var(--text-muted);">中南大学"知行计划"——《向往的大学校园》AI短片创作成果展</p>
+          <div style="margin-top:20px;">
+            <button class="toolbar-btn" onclick="navigateTo('landing');" style="font-size:.85rem;">🏠 返回首页</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 四组作品卡片 -->
+      <div class="exhibition-grid" id="exhibition-group-cards">
+        <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);">加载中...</div>
+      </div>
+
+      <!-- 底部 -->
+      <footer class="site-footer">
+        <div class="film-strip film-strip-footer"></div>
+        <div class="footer-content">
+          <p class="footer-title">中南大学"知行计划"——向往的大学校园</p>
+          <p class="footer-subtitle">AI夏令营 · 高中生AI短片创作成果展</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+
+  <!-- ================================================================ -->
+  <!--  全局共享组件                                                     -->
+  <!-- ================================================================ -->
+
+  <!-- 图片灯箱 -->
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <span class="lightbox-close">&times;</span>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="预览">
+  </div>
+
+  <!-- Toast通知 -->
+  <div id="toast" class="toast"></div>
+
+  <!-- 修改密码对话框 -->
+  <div id="passwordOverlay" class="confirm-overlay" onclick="if(event.target===this)closePasswordDialog();">
+    <div class="confirm-dialog" onclick="event.stopPropagation();">
+      <h3 class="confirm-title">🔒 修改密码</h3>
+      <form onsubmit="handleChangePassword(event)" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="form-group">
+          <label>原密码</label>
+          <input type="password" id="pwd-old" class="text-input" placeholder="输入原密码" required>
+        </div>
+        <div class="form-group">
+          <label>新密码</label>
+          <input type="password" id="pwd-new" class="text-input" placeholder="输入新密码（至少3位）" required minlength="3">
+        </div>
+        <div class="form-group">
+          <label>确认新密码</label>
+          <input type="password" id="pwd-confirm" class="text-input" placeholder="再次输入新密码" required>
+        </div>
+        <div id="pwd-error" class="login-error" style="display:none;"></div>
+        <div class="confirm-actions">
+          <button type="button" class="confirm-btn cancel" onclick="closePasswordDialog()">取消</button>
+          <button type="submit" class="confirm-btn danger" id="pwd-submit-btn">确认修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 确认对话框 -->
+  <div id="confirmOverlay" class="confirm-overlay" onclick="if(event.target===this)closeConfirm();">
+    <div class="confirm-dialog">
+      <h3 class="confirm-title" id="confirmTitle">确认操作</h3>
+      <p class="confirm-message" id="confirmMessage"></p>
+      <div class="confirm-actions">
+        <button class="confirm-btn cancel" onclick="closeConfirm()">取消</button>
+        <button class="confirm-btn danger" id="confirmBtn">确认</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== JS脚本（按加载顺序） ==================== -->
+  <!-- Supabase JS SDK（CDN，仅在配置云端后激活） -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="supabase-service.js"></script>
+  <script src="script.js"></script>
+
+</body>
+</html>
